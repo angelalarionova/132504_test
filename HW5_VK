@@ -1,0 +1,42 @@
+import requests
+import time
+
+TOKEN = "vk1.a.6AAKMmQQsC2yruyWGX_EAesdrpQuus_XNzBb8YufWiH0-H9jqoZd55AIiJ22M9FwJf1Dg1-IBO-JGysGUIYvU9i0f3W7qsFeIGrHbzKEkkqRgmKNeJzPEKFrzxT1cRFQMP_yzUitSSNLYw4ma3oibcSV3e8AF8djrd8WFSTmSgZ-KT-tv89fW2LjBtCacpLeVaBufDpDW1vaFfvgwArVNQ"
+GROUP_ID = "sportclubtsu"
+
+all_members = []
+offset = 0
+count = 1000
+
+while True:
+    url = "https://api.vk.com/method/groups.getMembers"
+    params = {
+        "access_token": TOKEN,
+        "v": "5.199",
+        "group_id": GROUP_ID,
+        "offset": offset,
+        "count": count,
+        "fields": "first_name,last_name"
+    }
+    resp = requests.get(url, params=params).json()
+
+    if "error" in resp:
+        print("Ошибка:", resp["error"]["error_msg"])
+        break
+
+    data = resp["response"]
+    items = data["items"]
+    total = data["count"]
+
+    all_members.extend(items)
+    print(f"Получено {len(all_members)} / {total}")
+
+    if len(all_members) >= total or len(items) == 0:
+        break
+
+    offset += count
+    time.sleep(0.34)
+
+for u in all_members:
+    name = f"{u.get('first_name', '')} {u.get('last_name', '')}".strip()
+    print(name)
